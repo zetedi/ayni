@@ -26,7 +26,18 @@ export const TRANSLATIONS = {
       experience: 'Experience',
       temple: 'Temple',
       eat: 'Eat',
-      login: 'Login'
+      login: 'Login',
+      signOut: 'Sign Out',
+      manageEvents: 'Manage Events'
+    },
+    login: {
+      title: 'Welcome to Ayni Sanctuary',
+      subtitle: 'Sign in to access your profile and community features',
+      googleButton: 'Continue with Google',
+      facebookButton: 'Continue with Facebook',
+      appleButton: 'Continue with Apple',
+      loading: 'Signing in...',
+      error: 'Sign-in failed. Please try again.'
     },
     values: {
       integrity: 'Integrity',
@@ -231,7 +242,18 @@ export const TRANSLATIONS = {
       experience: 'Experiencia',
       temple: 'Templo',
       eat: 'Comer',
-      login: 'Entrar'
+      login: 'Entrar',
+      signOut: 'Cerrar Sesión',
+      manageEvents: 'Gestionar Eventos'
+    },
+    login: {
+      title: 'Bienvenido a Ayni Sanctuary',
+      subtitle: 'Inicia sesión para acceder a tu perfil y funciones de la comunidad',
+      googleButton: 'Continuar con Google',
+      facebookButton: 'Continuar con Facebook',
+      appleButton: 'Continuar con Apple',
+      loading: 'Iniciando sesión...',
+      error: 'Error al iniciar sesión. Por favor, inténtalo de nuevo.'
     },
     values: {
       integrity: 'Integridad',
@@ -436,7 +458,18 @@ export const TRANSLATIONS = {
       experience: 'Kawsay',
       temple: 'Willka Wasi',
       eat: 'Mikhuy',
-      login: 'Yaykuy'
+      login: 'Yaykuy',
+      signOut: 'Lluqsiy',
+      manageEvents: 'Ruwaykuna Kamachiy'
+    },
+    login: {
+      title: 'Allin Hamusqayki Ayni Sanctuary',
+      subtitle: 'Yaykuy runaykita chaymanta ayllu ruwaykunata riqsinaykipaq',
+      googleButton: 'Google nisqawan qatiy',
+      facebookButton: 'Facebook nisqawan qatiy',
+      appleButton: 'Apple nisqawan qatiy',
+      loading: 'Yaykuchkan...',
+      error: 'Mana atinichu yaykuyta. Hukwan ruwapuy.'
     },
     values: {
       integrity: 'Chiqan Kay',

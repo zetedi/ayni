@@ -1,15 +1,30 @@
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Globe } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, Globe, User, LogOut, Settings } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useAuth } from '../context/AuthContext';
+import { Avatar } from './Avatar';
 import { Language } from '../types';
 
 const Navbar: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showUserMenu, setShowUserMenu] = useState(false);
   const { language, setLanguage, t } = useLanguage();
+  const { user, userProfile, signOut } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const toggleMenu = () => setIsOpen(!isOpen);
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      setShowUserMenu(false);
+      navigate('/');
+    } catch (error) {
+      console.error('Sign out error:', error);
+    }
+  };
 
   const isActive = (path: string) => location.pathname === path;
 
@@ -56,8 +71,51 @@ const Navbar: React.FC = () => {
                 <Link to="/food" className={linkClass('/food')}>{t('nav', 'eat')}</Link>
                 <Link to="/temple" className={linkClass('/temple')}>{t('nav', 'temple')}</Link>
                 <Link to="/shop" className={linkClass('/shop')}>{t('nav', 'gift')}</Link>
-                <Link to="/profile" className={linkClass('/profile')}>{t('nav', 'profile')}</Link>
-                
+
+                <div className="h-6 w-px bg-white/20 mx-2"></div>
+
+                {user ? (
+                  <div className="relative group/user px-2">
+                    <button
+                      onClick={() => setShowUserMenu(!showUserMenu)}
+                      className="flex items-center"
+                    >
+                      <Avatar
+                        photoURL={userProfile?.photoURL || null}
+                        displayName={userProfile?.displayName || 'User'}
+                        size="sm"
+                      />
+                    </button>
+                    <div className="absolute right-0 top-full mt-2 w-48 bg-[#263238] rounded-xl shadow-xl opacity-0 invisible group-hover/user:opacity-100 group-hover/user:visible transition-all duration-200 border border-white/10 overflow-hidden py-1">
+                      <Link
+                        to="/profile"
+                        className="flex items-center gap-2 px-4 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white"
+                      >
+                        <User size={16} />
+                        {t('nav', 'profile')}
+                      </Link>
+                      {userProfile?.isAdmin && (
+                        <Link
+                          to="/admin/events"
+                          className="flex items-center gap-2 px-4 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white"
+                        >
+                          <Settings size={16} />
+                          {t('nav', 'manageEvents')}
+                        </Link>
+                      )}
+                      <button
+                        onClick={handleSignOut}
+                        className="flex items-center gap-2 w-full px-4 py-2 text-sm text-white/80 hover:bg-white/10 hover:text-white text-left"
+                      >
+                        <LogOut size={16} />
+                        {t('nav', 'signOut')}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <Link to="/login" className={linkClass('/login')}>{t('nav', 'login')}</Link>
+                )}
+
                 <div className="h-6 w-px bg-white/20 mx-2"></div>
 
                 <div className="relative group px-2">
@@ -118,7 +176,41 @@ const Navbar: React.FC = () => {
             <Link to="/food" onClick={() => setIsOpen(false)} className={mobileLinkClass('/food')}>{t('nav', 'eat')}</Link>
             <Link to="/temple" onClick={() => setIsOpen(false)} className={mobileLinkClass('/temple')}>{t('nav', 'temple')}</Link>
             <Link to="/shop" onClick={() => setIsOpen(false)} className={mobileLinkClass('/shop')}>{t('nav', 'gift')}</Link>
-            <Link to="/profile" onClick={() => setIsOpen(false)} className={mobileLinkClass('/profile')}>{t('nav', 'profile')}</Link>
+
+            <div className="border-t border-white/10 my-2"></div>
+
+            {user ? (
+              <>
+                <Link to="/profile" onClick={() => setIsOpen(false)} className={mobileLinkClass('/profile')}>
+                  <div className="flex items-center gap-2">
+                    <Avatar
+                      photoURL={userProfile?.photoURL || null}
+                      displayName={userProfile?.displayName || 'User'}
+                      size="sm"
+                    />
+                    <span>{t('nav', 'profile')}</span>
+                  </div>
+                </Link>
+                {userProfile?.isAdmin && (
+                  <Link to="/admin/events" onClick={() => setIsOpen(false)} className={mobileLinkClass('/admin/events')}>
+                    {t('nav', 'manageEvents')}
+                  </Link>
+                )}
+                <button
+                  onClick={() => {
+                    handleSignOut();
+                    setIsOpen(false);
+                  }}
+                  className="block w-full text-left px-4 py-3 rounded-lg text-sm text-white hover:bg-white/10"
+                >
+                  {t('nav', 'signOut')}
+                </button>
+              </>
+            ) : (
+              <Link to="/login" onClick={() => setIsOpen(false)} className={mobileLinkClass('/login')}>
+                {t('nav', 'login')}
+              </Link>
+            )}
           </div>
         </div>
       )}

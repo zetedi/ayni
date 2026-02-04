@@ -25,3 +25,32 @@ export interface Activity {
   date: string;
   image: string;
 }
+
+export interface Event {
+  id: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  images: string[];
+  published: boolean;
+  order: number;
+  createdBy: string;
+  createdAt: any; // Firestore Timestamp
+  updatedAt: any; // Firestore Timestamp
+  date?: string;
+  location?: string;
+}
+
+export interface UserProfile {
+  uid: string;
+  email: string;
+  displayName: string;
+  photoURL: string | null;
+  provider: 'google' | 'facebook' | 'apple';
+  isAdmin: boolean;
+  memberSince: string;
+  favoritePlant?: string;
+  volunteerHours?: number;
+  createdAt: any; // Firestore Timestamp
+  lastLogin: any; // Firestore Timestamp
+}

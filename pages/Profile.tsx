@@ -1,10 +1,32 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext';
-import { Shield, Flower, Clock, ChevronDown, ChevronUp } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { Shield, Flower, Clock, ChevronDown, ChevronUp, User } from 'lucide-react';
 
 const Profile: React.FC = () => {
   const { t } = useLanguage();
+  const { user, userProfile, loading } = useAuth();
+  const navigate = useNavigate();
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate('/login');
+    }
+  }, [user, loading, navigate]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-shadow">
+        <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-honey"></div>
+      </div>
+    );
+  }
+
+  if (!userProfile) {
+    return null;
+  }
 
   return (
     <div 
@@ -26,19 +48,28 @@ const Profile: React.FC = () => {
                     {/* Name above Avatar */}
                     <div className="relative -mt-16 md:-mt-20 mb-4 flex flex-col items-center sm:items-start">
                          <div className="mb-4 px-3 py-1 md:px-6 md:py-2 rounded-full bg-[#263238] backdrop-blur-sm shadow-lg border border-honey z-10">
-                            <h2 className="text-lg md:text-3xl font-bold text-white text-center">Who Am I</h2>
+                            <h2 className="text-lg md:text-3xl font-bold text-white text-center">{userProfile.displayName}</h2>
                          </div>
 
-                        <div className="w-20 h-20 md:w-32 md:h-32 bg-white p-1 rounded-full shadow-lg z-10 relative">
-                            <img 
-                                src="/seeds.jpg" 
-                                alt="Profile" 
-                                className="w-full h-full rounded-full object-cover" 
-                            />
+                        <div className="bg-white p-1 rounded-full shadow-lg z-10 relative">
+                            <div className="w-20 h-20 md:w-32 md:h-32">
+                              {userProfile.photoURL ? (
+                                <img
+                                  src={userProfile.photoURL}
+                                  alt={userProfile.displayName}
+                                  className="w-full h-full rounded-full object-cover border-2 border-honey"
+                                  crossOrigin="anonymous"
+                                />
+                              ) : (
+                                <div className="w-full h-full rounded-full bg-honey flex items-center justify-center border-2 border-honey">
+                                  <User className="w-12 h-12 md:w-16 md:h-16 text-shadow" />
+                                </div>
+                              )}
+                            </div>
                         </div>
-                        
+
                          <div className="mt-2 ml-2 flex flex-col items-center sm:items-start">
-                             <p className="text-xs md:text-sm text-gray-600 font-medium">{t('profile', 'since')} 2023</p>
+                             <p className="text-xs md:text-sm text-gray-600 font-medium">{t('profile', 'since')} {userProfile.memberSince}</p>
                              
                              {/* Mobile Edit Button - Visible only on mobile to prevent overlap */}
                              <button className="mt-4 sm:hidden bg-[#263238] text-white px-5 py-2 rounded-full border border-honey shadow-lg backdrop-blur-sm text-xs font-medium hover:bg-[#263238]/90 transition-colors">
@@ -73,14 +104,14 @@ const Profile: React.FC = () => {
                         <Flower className="w-5 h-5 md:w-8 md:h-8 text-oxblood" />
                         <div>
                             <p className="text-[10px] md:text-xs text-gray-500 uppercase font-bold tracking-wider">{t('profile', 'favoritePlant')}</p>
-                            <p className="font-semibold text-shadow text-xs md:text-base">Wachuma</p>
+                            <p className="font-semibold text-shadow text-xs md:text-base">{userProfile.favoritePlant || 'Not set'}</p>
                         </div>
                     </div>
                      <div className="flex items-center gap-3 p-3 md:p-4 rounded-lg bg-gray-50 border border-gray-100">
                         <Clock className="w-5 h-5 md:w-8 md:h-8 text-turf" />
                         <div>
                             <p className="text-[10px] md:text-xs text-gray-500 uppercase font-bold tracking-wider">{t('profile', 'hours')}</p>
-                            <p className="font-semibold text-shadow text-xs md:text-base">42</p>
+                            <p className="font-semibold text-shadow text-xs md:text-base">{userProfile.volunteerHours || 0}</p>
                         </div>
                     </div>
                 </div>

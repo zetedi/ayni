@@ -1,9 +1,32 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import { Music, Mountain, Coffee, CloudMoon, Handshake, Heart, Sprout, Users, Droplets, Layers, Footprints, Star, MapPin } from 'lucide-react';
+import { collection, query, where, orderBy, onSnapshot } from 'firebase/firestore';
+import { db } from '../firebase.config';
+import { Event } from '../types';
+import { EventCard } from '../components/EventCard';
 
 const Experience: React.FC = () => {
   const { t } = useLanguage();
+  const [communityEvents, setCommunityEvents] = useState<Event[]>([]);
+
+  useEffect(() => {
+    const q = query(
+      collection(db, 'events'),
+      where('published', '==', true),
+      orderBy('order', 'asc')
+    );
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const eventsData = snapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      })) as Event[];
+      setCommunityEvents(eventsData);
+    });
+
+    return unsubscribe;
+  }, []);
 
   const zones = [
     {
@@ -173,6 +196,26 @@ const Experience: React.FC = () => {
                     </div>
                 </div>
             </div>
+
+            {/* Community Events Section */}
+            {communityEvents.length > 0 && (
+              <div className="p-5 md:p-8 lg:p-12 bg-gray-50/50">
+                <div className="text-center mb-6 md:mb-10">
+                  <h2 className="text-lg md:text-3xl font-serif font-bold text-shadow mb-2 md:mb-4">
+                    Community Events
+                  </h2>
+                  <p className="text-gray-600 font-medium max-w-2xl mx-auto text-xs md:text-base">
+                    Join us for upcoming gatherings, ceremonies, and workshops
+                  </p>
+                </div>
+
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {communityEvents.map((event) => (
+                    <EventCard key={event.id} event={event} />
+                  ))}
+                </div>
+              </div>
+            )}
 
              {/* Event Zones Grid */}
             <div className="p-5 md:p-8 lg:p-12">
